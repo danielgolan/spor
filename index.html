@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F6F4EE" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SPOR" />
+  <title>SPOR – Minimalistisk Kollektivsimulator</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="desktop-backdrop">
+    <main class="app-shell" id="app-shell">
+      <!-- TOP HUD -->
+      <header class="hud">
+        <div class="hud-top">
+          <div class="brand">
+            <span class="brand-dots" aria-hidden="true">
+              <i style="background:#D63B3B"></i>
+              <i style="background:#2563EB"></i>
+              <i style="background:#E59819"></i>
+              <i style="background:#1D9A6C"></i>
+            </span>
+            <span class="brand-name">SPOR</span>
+          </div>
+
+          <div class="date-pill" id="hud-date">
+            <span id="hud-date-text">Mar · Dag 1</span>
+            <span class="month-progress"><i id="hud-month-bar"></i></span>
+          </div>
+
+          <div class="hud-tools">
+            <div class="speed-group" role="group" aria-label="Hastighet">
+              <button class="spd-btn" data-speed="0" title="Pause">⏸</button>
+              <button class="spd-btn active" data-speed="1" title="Normal">1x</button>
+              <button class="spd-btn" data-speed="2" title="Rask">2x</button>
+              <button class="spd-btn" data-speed="3" title="Ekstra rask">3x</button>
+            </div>
+            <button class="icon-btn" id="btn-theme" title="Bytt papir/nattmodus" aria-label="Bytt tema">☾</button>
+            <button class="icon-btn" id="btn-mute" title="Lyd av/på" aria-label="Lyd av/på">🔊</button>
+          </div>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi">
+            <span class="kpi-label">Punktlighet</span>
+            <span class="kpi-val" id="kpi-punctuality">94%</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Budsjett</span>
+            <span class="kpi-val"><span id="kpi-budget">260k</span> <span class="kpi-sub" id="kpi-net">+24k</span></span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label">Driftspoeng</span>
+            <span class="kpi-val c-ep" id="kpi-ep">⚡ 12</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT STAGE -->
+      <section class="stage">
+        <!-- VIEW 1: LIVE MAP -->
+        <div class="view active" id="view-map">
+          <canvas id="map-canvas"></canvas>
+
+          <div class="map-overlay-top">
+            <div class="line-pills" id="map-line-pills"></div>
+            <div class="weather-pill" id="map-weather-pill">☀ Klarvær</div>
+          </div>
+
+          <!-- Toast Notification -->
+          <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+          <!-- Active Incident Quick Strip (when no sheet open) -->
+          <div class="incident-strip hidden" id="incident-strip"></div>
+
+          <!-- Contextual Slide-Up Sheet (Incident or Station) -->
+          <div class="action-sheet hidden" id="action-sheet"></div>
+        </div>
+
+        <!-- VIEW 2: DRIFT & POLITIKK -->
+        <div class="view panel-scroll" id="view-drift"></div>
+
+        <!-- VIEW 3: FLÅTE & LINJER -->
+        <div class="view panel-scroll" id="view-fleet"></div>
+
+        <!-- VIEW 4: SKILLS (INCREMENTAL) -->
+        <div class="view panel-scroll" id="view-skills"></div>
+
+        <!-- VIEW 5: MÅNEDSRAPPORT & HISTORIKK -->
+        <div class="view panel-scroll" id="view-report"></div>
+      </section>
+
+      <!-- BOTTOM NAVIGATION -->
+      <nav class="tabbar" aria-label="Hovedmeny">
+        <button class="tab-btn active" data-tab="map">
+          <span class="tab-ic">🗺</span>
+          <span>Kart</span>
+          <span class="tab-dot hidden" id="dot-map"></span>
+        </button>
+        <button class="tab-btn" data-tab="drift">
+          <span class="tab-ic">⚙</span>
+          <span>Drift</span>
+          <span class="tab-dot warn hidden" id="dot-drift"></span>
+        </button>
+        <button class="tab-btn" data-tab="fleet">
+          <span class="tab-ic">🚆</span>
+          <span>Flåte</span>
+        </button>
+        <button class="tab-btn" data-tab="skills">
+          <span class="tab-ic">⚡</span>
+          <span>Skills</span>
+          <span class="tab-dot ep hidden" id="dot-skills"></span>
+        </button>
+        <button class="tab-btn" data-tab="report">
+          <span class="tab-ic">📊</span>
+          <span>Rapport</span>
+          <span class="tab-dot good hidden" id="dot-report"></span>
+        </button>
+      </nav>
+
+      <!-- WELCOME OVERLAY (First launch only) -->
+      <div class="modal-backdrop hidden" id="welcome-modal">
+        <div class="modal-card">
+          <div class="modal-brand">
+            <span class="brand-dots">
+              <i style="background:#D63B3B"></i>
+              <i style="background:#2563EB"></i>
+              <i style="background:#E59819"></i>
+              <i style="background:#1D9A6C"></i>
+            </span>
+            <span>SPOR</span>
+          </div>
+          <h1>Styr kollektivnettet gjennom fire årstider</h1>
+          <p>
+            Hvorfor er togene alltid forsinket? Her styrer du både hverdagen og langtidseffektene:
+          </p>
+          <ul class="welcome-list">
+            <li><strong>Forsinket effekt:</strong> Kutt i vedlikehold og stram turnus sparer penger i dag, men utløser <em>signalfeil, togstans og sykefravær</em> 1–2 måneder senere.</li>
+            <li><strong>Sanntidskoordinering:</strong> Trykk på avvik direkte på kartet for å sende beredskapsteam eller sette inn <em>Buss for tog</em>.</li>
+            <li><strong>Incremental Skills:</strong> Tjen <em>Driftspoeng (⚡)</em> fra punktlige ankomster og oppgrader ERTMS, vinterpakke og kapasitet.</li>
+          </ul>
+          <button class="btn-primary full" id="btn-start-game">Start operasjonssentralen</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

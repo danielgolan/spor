@@ -1,0 +1,18 @@
+{
+  "name": "SPOR – Kollektivsimulator",
+  "short_name": "SPOR",
+  "description": "Minimalistisk nordisk kollektiv- og togsimulator med forsinket årsak-virkning og oppgraderinger.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F4EE",
+  "theme_color": "#F6F4EE",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

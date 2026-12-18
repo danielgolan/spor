@@ -1,8 +1,7 @@
-// SPOR entrypoint – wires simulation, renderer, sound, UI, and localStorage auto-save
+// SPOR entrypoint – wires simulation, renderer, UI, and localStorage auto-save
 
 import { SporSimulation } from './simulation.js';
 import { MapRenderer } from './renderer.js';
-import { SoundEngine } from './audio.js';
 import { SporUI } from './ui.js';
 
 const SAVE_KEY = 'spor_save_v1';
@@ -11,7 +10,6 @@ const PREFS_KEY = 'spor_prefs_v1';
 const sim = new SporSimulation();
 const canvas = document.getElementById('map-canvas');
 const renderer = new MapRenderer(canvas);
-const sound = new SoundEngine();
 
 function saveGame() {
   try {
@@ -27,7 +25,6 @@ function savePrefs(ui) {
       PREFS_KEY,
       JSON.stringify({
         darkMode: ui.darkMode,
-        muted: sound.muted,
         welcomed: true,
       })
     );
@@ -45,7 +42,7 @@ function loadPrefs() {
   }
 }
 
-const ui = new SporUI(sim, renderer, sound, {
+const ui = new SporUI(sim, renderer, {
   onPrefsChanged: () => savePrefs(ui),
   onStarted: () => {
     savePrefs(ui);
@@ -68,12 +65,8 @@ const ui = new SporUI(sim, renderer, sound, {
 
 // Restore saved preferences
 const prefs = loadPrefs();
-if (prefs) {
-  if (prefs.darkMode) ui.setDarkMode(true);
-  if (prefs.muted) {
-    sound.setMuted(true);
-    document.getElementById('btn-mute').textContent = '🔇';
-  }
+if (prefs && prefs.darkMode) {
+  ui.setDarkMode(true);
 }
 
 // Restore saved simulation or show clean welcome banner

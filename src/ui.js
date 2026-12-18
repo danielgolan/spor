@@ -24,10 +24,9 @@ function fmtKr(v) {
 }
 
 export class SporUI {
-  constructor(sim, renderer, sound, callbacks = {}) {
+  constructor(sim, renderer, callbacks = {}) {
     this.sim = sim;
     this.renderer = renderer;
-    this.sound = sound;
     this.callbacks = callbacks;
 
     this.activeTab = 'map';
@@ -47,7 +46,6 @@ export class SporUI {
       kpiNet: document.getElementById('kpi-net'),
       kpiEp: document.getElementById('kpi-ep'),
       btnTheme: document.getElementById('btn-theme'),
-      btnMute: document.getElementById('btn-mute'),
       mapCanvas: document.getElementById('map-canvas'),
       mapLinePills: document.getElementById('map-line-pills'),
       mapWeatherPill: document.getElementById('map-weather-pill'),
@@ -76,13 +74,6 @@ export class SporUI {
   }
 
   _bindStaticEvents() {
-    // Unlock Web Audio on first gesture
-    const unlockOnce = () => {
-      this.sound.unlock();
-      window.removeEventListener('pointerdown', unlockOnce);
-    };
-    window.addEventListener('pointerdown', unlockOnce, { passive: true });
-
     // Speed buttons
     document.querySelectorAll('.spd-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -95,13 +86,6 @@ export class SporUI {
     // Theme toggle
     this.els.btnTheme.addEventListener('click', () => {
       this.setDarkMode(!this.darkMode);
-      if (this.callbacks.onPrefsChanged) this.callbacks.onPrefsChanged();
-    });
-
-    // Sound toggle
-    this.els.btnMute.addEventListener('click', () => {
-      const muted = this.sound.toggleMute();
-      this.els.btnMute.textContent = muted ? '🔇' : '🔊';
       if (this.callbacks.onPrefsChanged) this.callbacks.onPrefsChanged();
     });
 
@@ -167,23 +151,19 @@ export class SporUI {
         this.closeSheet();
       } else if (act === 'repair') {
         if (this.sim.dispatchRepair(id)) {
-          this.sound.playAction();
           this.refreshAll();
         }
       } else if (act === 'bus-for-train') {
         if (this.sim.deployBusForTrain(id)) {
-          this.sound.playAction();
           this.refreshAll();
         }
       } else if (act === 'overtime') {
         if (this.sim.dispatchOvertime(id)) {
-          this.sound.playAction();
           this.closeSheet();
           this.refreshAll();
         }
       } else if (act === 'rush-line') {
         if (this.sim.dispatchRushVehicle(id)) {
-          this.sound.playAction();
           this.closeSheet();
           this.refreshAll();
         }
@@ -195,7 +175,6 @@ export class SporUI {
       const polBtn = e.target.closest('[data-policy]');
       if (polBtn) {
         if (this.sim.setPolicy(polBtn.dataset.policy, polBtn.dataset.option)) {
-          this.sound.playAction();
           this.refreshAll();
         }
         return;
@@ -203,7 +182,6 @@ export class SporUI {
       const prepBtn = e.target.closest('[data-prep]');
       if (prepBtn) {
         if (this.sim.togglePrep(prepBtn.dataset.prep)) {
-          this.sound.playAction();
           this.refreshAll();
         }
       }
@@ -221,7 +199,6 @@ export class SporUI {
       else if (act === 'double') ok = this.sim.upgradeDoubleTrack(lineId);
       else if (act === 'rush') ok = this.sim.dispatchRushVehicle(lineId);
       if (ok) {
-        this.sound.playUpgrade();
         this.refreshAll();
       }
     });
@@ -231,7 +208,6 @@ export class SporUI {
       const btn = e.target.closest('[data-skill-id]');
       if (!btn) return;
       if (this.sim.upgradeSkill(btn.dataset.skillId)) {
-        this.sound.playUpgrade();
         this.refreshAll();
       }
     });
@@ -247,21 +223,16 @@ export class SporUI {
 
     // Welcome start button
     this.els.btnStartGame.addEventListener('click', () => {
-      this.sound.unlock();
       this.els.welcomeModal.classList.add('hidden');
       this.sim.setSpeed(1);
       this.updateSpeedButtons();
-      this.sound.playAction();
       if (this.callbacks.onStarted) this.callbacks.onStarted();
     });
   }
 
   _bindSimEvents() {
     this.sim.onEvent((type, payload) => {
-      if (type === 'passenger_delivered') {
-        this.sound.playArrival();
-      } else if (type === 'incident_started') {
-        this.sound.playAlert();
+      if (type === 'incident_started') {
         this.refreshMapOverlays();
         this.updateDots();
       } else if (type === 'incident_resolved') {
@@ -271,7 +242,6 @@ export class SporUI {
         this.refreshMapOverlays();
         this.updateDots();
       } else if (type === 'month_completed') {
-        this.sound.playMonthEnd();
         this.unreadReport = this.activeTab !== 'report';
         const r = payload.report;
         const sign = r.netResult >= 0 ? '+' : '';
